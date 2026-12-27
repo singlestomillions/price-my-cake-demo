@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price My Cake / Precio de mi Bizcocho — FREE DEMO</title>
+<style>
+:root{--bg:#fff8f2;--card:#fff;--ink:#2b2118;--muted:#7a6a5c;--accent:#c2571b;--accent2:#7a3b8f;--line:#ecdccf;--good:#1d7a3a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:1.45rem;line-height:1.2}header p{margin:6px 0 0;opacity:.92;font-size:.95rem}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+.langbar{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-size:.95rem}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.ghost{background:transparent}
+button.danger{color:#b00020}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card h2{margin:0 0 10px;font-size:1.12rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:640px){.grid,.grid3{grid-template-columns:1fr}header h1{font-size:1.25rem}.card{padding:12px}table{font-size:.8rem}th,td{padding:6px 3px}td input{width:68px!important}button{padding:8px 9px}} .card{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.num{text-align:right;white-space:nowrap}
+.total{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi div{background:#fdf1e7;border-radius:12px;padding:12px}.kpi b{display:block;font-size:1.15rem}
+.small{font-size:.85rem;color:var(--muted)} .badge{display:inline-block;background:#ffe1c2;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700}
+.notice{background:#fff3cd;border:1px solid #e6cf7a;border-radius:10px;padding:10px;font-size:.9rem}
+#quoteSheet{display:none}
+@media print{body>*{display:none!important}#quoteSheet{display:block!important;color:#000;background:#fff;padding:24px;font-family:Georgia,serif}
+#quoteSheet h1{font-size:1.5rem;margin-bottom:2px}#quoteSheet table td{border-bottom:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">Price My Cake</h1>
+  <p data-i18n="subtitle">Stop underpricing. Price every cake with real math — ingredients, labor, overhead and fees.</p>
+  <p><span class="badge" data-i18n="fullBadge">FREE DEMO — 1 cake, full math, nothing saved</span></p>
+</header>
+<div class="wrap">
+  <div class="langbar">
+    <strong data-i18n="language">Language / Idioma:</strong>
+    <button id="btnEN" class="primary" onclick="setLang('en')">English</button>
+    <button id="btnES" onclick="setLang('es')">Español</button>
+  </div>
+
+  <!-- INGREDIENTS -->
+  <section class="card">
+    <h2 data-i18n="ingredients">1. Ingredients — what you pay for the pack</h2>
+    <p class="small" data-i18n="ingHelp">Enter the pack price and pack size once. When a store price changes, update it here and every saved recipe reprices automatically.</p>
+    <div class="grid3">
+      <div><label data-i18n="ingName">Ingredient name</label><input id="ingName" placeholder="Harina / Flour"></div>
+      <div><label data-i18n="packPrice">Pack price ($)</label><input id="ingPrice" type="number" min="0" step="0.01" placeholder="5.00"></div>
+      <div><label data-i18n="packSize">Pack size (g, ml, or units)</label><input id="ingQty" type="number" min="0" step="0.01" placeholder="1000"></div>
+    </div>
+    <div style="margin-top:10px"><button class="primary" onclick="addIngredient()" data-i18n="addIng">Add ingredient</button></div>
+    <table id="ingTable"><thead><tr><th data-i18n="ingName">Ingredient name</th><th class="num" data-i18n="packPrice">Pack price ($)</th><th class="num" data-i18n="packSize">Pack size</th><th class="num" data-i18n="costPer">Cost per g/ml/unit</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- RECIPE -->
+  <section class="card">
+    <h2 data-i18n="recipe">2. Recipe — what goes into this cake</h2>
+    <div class="grid">
+      <div><label data-i18n="pickIng">Ingredient</label><select id="lineIng"></select></div>
+      <div><label data-i18n="amountUsed">Amount used (same unit as pack)</label><input id="lineAmt" type="number" min="0" step="0.01" placeholder="500"></div>
+    </div>
+    <div style="margin-top:10px"><button class="primary" onclick="addLine()" data-i18n="addLine">Add to recipe</button></div>
+    <table id="lineTable"><thead><tr><th data-i18n="ingName">Ingredient name</th><th class="num" data-i18n="amountUsed">Amount used</th><th class="num" data-i18n="lineCost">Cost</th><th></th></tr></thead><tbody></tbody></table>
+    <p><strong data-i18n="ingTotal">Ingredient cost for this cake:</strong> <span id="ingTotal">$0.00</span></p>
+    <p class="small">DEMO: templates, saved recipes &amp; customer quotes are in the full version. / DEMO: las plantillas, recetas guardadas y cotizaciones están en la versión completa.</p>
+  </section>
+
+  <!-- PRICE -->
+  <section class="card">
+    <h2 data-i18n="priceCalc">4. Your real price</h2>
+    <div class="grid3">
+      <div><label data-i18n="servings">Servings</label><input id="servings" type="number" min="1" step="1" value="20" oninput="recalc()"></div>
+      <div><label data-i18n="packaging">Packaging / box / board ($)</label><input id="packaging" type="number" min="0" step="0.01" value="2" oninput="recalc()"></div>
+      <div><label data-i18n="laborHours">Your hours</label><input id="laborHours" type="number" min="0" step="0.25" value="2" oninput="recalc()"></div>
+      <div><label data-i18n="laborRate">Your pay per hour ($)</label><input id="laborRate" type="number" min="0" step="0.50" value="15" oninput="recalc()"></div>
+      <div><label data-i18n="overhead">Overhead % (gas, electric, wear)</label><input id="overheadPct" type="number" min="0" step="1" value="10" oninput="recalc()"></div>
+      <div><label data-i18n="markup">Profit markup %</label><input id="markupPct" type="number" min="0" step="1" value="50" oninput="recalc()"></div>
+      <div><label data-i18n="cardFee">Card fee % (e.g. 2.9)</label><input id="cardFeePct" type="number" min="0" step="0.1" value="3" oninput="recalc()"></div>
+    </div>
+    <div class="kpi" style="margin-top:14px">
+      <div><span data-i18n="trueCost">True cost</span><b id="kCost">$0.00</b></div>
+      <div><span data-i18n="yourPrice">Your price</span><b class="total" id="kPrice">$0.00</b></div>
+      <div><span data-i18n="perServing">Per serving</span><b id="kServing">$0.00</b></div>
+      <div><span data-i18n="deposit">50% deposit to book</span><b id="kDeposit">$0.00</b></div>
+      <div><span data-i18n="balance">Balance on delivery</span><b id="kBalance">$0.00</b></div>
+    </div>
+    <p class="small" data-i18n="formula">Formula: (ingredients + packaging + labor) + overhead % = true cost. Price = true cost × (1 + markup %) ÷ (1 − card fee %), so the fee never eats your profit.</p>
+  </section>
+
+  <p class="notice" data-i18n="disclaimer">This tool does math only. It does not guarantee sales or income. Always confirm your own store prices, local rules for home bakers, and taxes with a professional.</p>
+</div>
+
+<script>
+/* ===== CORE MATH (pure functions — unit-tested, see tests/) ===== */
+function perUnitCost(packPrice, packQty){ if(!packQty || packQty<=0) return 0; return packPrice/packQty; }
+function lineCost(packPrice, packQty, amountUsed){ return perUnitCost(packPrice,packQty)*amountUsed; }
+function computePrice(o){
+  var ingredientCost=o.ingredientCost||0, packaging=o.packaging||0;
+  var labor=(o.laborHours||0)*(o.laborRate||0);
+  var subtotal=ingredientCost+packaging+labor;
+  var overhead=subtotal*((o.overheadPct||0)/100);
+  var trueCost=subtotal+overhead;
+  var withMarkup=trueCost*(1+((o.markupPct||0)/100));
+  var fee=o.cardFeePct||0;
+  var price = fee>=100 ? withMarkup : withMarkup/(1-(fee/100));
+  var deposit=price*0.5, balance=price-deposit;
+  var servings=o.servings||0;
+  var perServing = servings>0 ? price/servings : 0;
+  return {labor:labor,subtotal:subtotal,overhead:overhead,trueCost:trueCost,withMarkup:withMarkup,price:price,deposit:deposit,balance:balance,perServing:perServing};
+}
+function scaleAmount(amount, baseServings, targetServings){ if(!baseServings) return amount; return amount*(targetServings/baseServings); }
+function money(n){ return "$"+(Math.round(n*100)/100).toFixed(2); }
+
+/* ===== I18N ===== */
+var I18N={
+en:{title:"Price My Cake",subtitle:"Stop underpricing. Price every cake with real math — ingredients, labor, overhead and fees.",fullBadge:"FREE DEMO — 1 cake, full math, nothing saved",language:"Language / Idioma:",ingredients:"1. Ingredients — what you pay for the pack",ingHelp:"Enter the pack price and pack size once. When a store price changes, update it here and every saved recipe reprices automatically.",ingName:"Ingredient name",packPrice:"Pack price ($)",packSize:"Pack size (g, ml, or units)",addIng:"Add ingredient",costPer:"Cost per g/ml/unit",recipe:"2. Recipe — what goes into this cake",pickIng:"Ingredient",amountUsed:"Amount used (same unit as pack)",addLine:"Add to recipe",lineCost:"Cost",ingTotal:"Ingredient cost for this cake:",template:"Load a template",loadTemplate:"Load template",templateNote:"Templates preload common ingredients and amounts — edit every price to match YOUR store. Template prices are starting estimates, not quotes.",scaling:"3. Pan size & scaling",baseServ:"Servings of the recipe as written",targetPan:"Target pan",pan:"Pan",servings:"Servings",batter:"Approx. batter",priceCalc:"4. Your real price",packaging:"Packaging / box / board ($)",laborHours:"Your hours",laborRate:"Your pay per hour ($)",overhead:"Overhead % (gas, electric, wear)",markup:"Profit markup %",cardFee:"Card fee % (e.g. 2.9)",trueCost:"True cost",yourPrice:"Your price",perServing:"Per serving",deposit:"50% deposit to book",balance:"Balance on delivery",formula:"Formula: (ingredients + packaging + labor) + overhead % = true cost. Price = true cost × (1 + markup %) ÷ (1 − card fee %), so the fee never eats your profit.",saveRecipe:"5. Save this recipe (full version)",recipeName:"Recipe name",saveBtn:"Save recipe",saveNote:"Saved on this device only (localStorage). Update an ingredient pack price above and saved recipes reprice with the new cost automatically.",quote:"6. Customer quote — costs hidden",custName:"Customer name",custItem:"Cake / product",custDate:"Pickup / delivery date",custNotes:"Notes for the customer",waBtn:"Build WhatsApp-ready quote",printBtn:"Printable quote",waText:"WhatsApp-ready text (copy & paste)",copyBtn:"Copy quote text",waOpen:"Open in WhatsApp",quoteNote:"The quote shows only the price, deposit and balance — never your ingredient costs, labor or markup.",disclaimer:"This tool does math only. It does not guarantee sales or income. Always confirm your own store prices, local rules for home bakers, and taxes with a professional.",scaleNote:"Recipe amounts scaled ×{f} for {s} servings. Update the amounts in the recipe to match, or re-add lines with the scaled amounts.",saved:"Saved recipes (tap to load — prices update live with ingredient prices):",load:"Load",del:"Delete",quoteGreeting:"Hi {n}! Here is your quote:",quoteTotal:"Total",quoteDeposit:"Deposit to book (50%)",quoteBalance:"Balance on pickup",quoteThanks:"Thank you! Your date is held once the deposit is received."},
+es:{title:"Precio de mi Bizcocho",subtitle:"Deja de cobrar de menos. Calcula cada bizcocho con matemática real: ingredientes, tu tiempo, gastos y comisiones.",fullBadge:"DEMO GRATIS — 1 bizcocho, matemática completa, sin guardar",language:"Language / Idioma:",ingredients:"1. Ingredientes — lo que pagas por el paquete",ingHelp:"Escribe el precio y el tamaño del paquete una sola vez. Cuando cambie un precio en la tienda, actualízalo aquí y todas tus recetas guardadas se recalculan automáticamente.",ingName:"Nombre del ingrediente",packPrice:"Precio del paquete ($)",packSize:"Tamaño del paquete (g, ml o unidades)",addIng:"Añadir ingrediente",costPer:"Costo por g/ml/unidad",recipe:"2. Receta — lo que lleva este bizcocho",pickIng:"Ingrediente",amountUsed:"Cantidad usada (misma unidad del paquete)",addLine:"Añadir a la receta",lineCost:"Costo",ingTotal:"Costo de ingredientes de este bizcocho:",template:"Cargar una plantilla",loadTemplate:"Cargar plantilla",templateNote:"Las plantillas cargan ingredientes y cantidades comunes — ajusta cada precio a TU tienda. Los precios de plantilla son estimados iniciales, no cotizaciones.",scaling:"3. Tamaño del molde y escala",baseServ:"Porciones de la receta como está escrita",targetPan:"Molde deseado",pan:"Molde",servings:"Porciones",batter:"Masa aprox.",priceCalc:"4. Tu precio real",packaging:"Empaque / caja / base ($)",laborHours:"Tus horas",laborRate:"Tu pago por hora ($)",overhead:"Gastos generales % (gas, luz, desgaste)",markup:"% de ganancia",cardFee:"Comisión de tarjeta % (ej. 2.9)",trueCost:"Costo real",yourPrice:"Tu precio",perServing:"Por porción",deposit:"Depósito del 50% para reservar",balance:"Balance a la entrega",formula:"Fórmula: (ingredientes + empaque + tu tiempo) + % de gastos = costo real. Precio = costo real × (1 + % ganancia) ÷ (1 − % comisión), para que la comisión nunca se coma tu ganancia.",saveRecipe:"5. Guardar esta receta (versión completa)",recipeName:"Nombre de la receta",saveBtn:"Guardar receta",saveNote:"Se guarda solo en este dispositivo (localStorage). Actualiza el precio de un paquete arriba y las recetas guardadas se recalculan con el costo nuevo automáticamente.",quote:"6. Cotización para el cliente — sin mostrar tus costos",custName:"Nombre del cliente",custItem:"Bizcocho / producto",custDate:"Fecha de recogida / entrega",custNotes:"Notas para el cliente",waBtn:"Crear cotización lista para WhatsApp",printBtn:"Cotización para imprimir",waText:"Texto listo para WhatsApp (copiar y pegar)",copyBtn:"Copiar cotización",waOpen:"Abrir en WhatsApp",quoteNote:"La cotización muestra solo el precio, el depósito y el balance — nunca tus costos de ingredientes, tu tiempo ni tu ganancia.",disclaimer:"Esta herramienta solo hace matemática. No garantiza ventas ni ingresos. Confirma siempre tus precios de tienda, las reglas locales para reposteros caseros y los impuestos con un profesional.",scaleNote:"Cantidades de la receta escaladas ×{f} para {s} porciones. Actualiza las cantidades en la receta o vuelve a añadir las líneas con las cantidades escaladas.",saved:"Recetas guardadas (toca para cargar — los precios se actualizan con los precios de ingredientes):",load:"Cargar",del:"Borrar",quoteGreeting:"¡Hola {n}! Aquí está tu cotización:",quoteTotal:"Total",quoteDeposit:"Depósito para reservar (50%)",quoteBalance:"Balance a la recogida",quoteThanks:"¡Gracias! Tu fecha queda reservada cuando se reciba el depósito."}};
+var lang='en'; function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;}
+function setLang(l){lang=l;document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});document.getElementById('btnEN').className=l==='en'?'primary':'';document.getElementById('btnES').className=l==='es'?'primary':'';renderAll();}
+
+/* ===== PAN DATA (standard party servings, Wilton-style chart) ===== */
+var PANS=[
+ {id:'round6', name:'Round 6" / Redondo 6"', servings:12, batter:'3 cups / 3 tazas'},
+ {id:'round8', name:'Round 8" / Redondo 8"', servings:20, batter:'5 cups / 5 tazas'},
+ {id:'round9', name:'Round 9" / Redondo 9"', servings:24, batter:'6 cups / 6 tazas'},
+ {id:'round10',name:'Round 10" / Redondo 10"',servings:28, batter:'8 cups / 8 tazas'},
+ {id:'round12',name:'Round 12" / Redondo 12"',servings:40, batter:'11 cups / 11 tazas'},
+ {id:'round14',name:'Round 14" / Redondo 14"',servings:56, batter:'15 cups / 15 tazas'},
+ {id:'sheet9x13',name:'Sheet 9×13" / Rectangular 9×13"',servings:24,batter:'10 cups / 10 tazas'},
+ {id:'sheet11x15',name:'Sheet 11×15" / Rectangular 11×15"',servings:35,batter:'14 cups / 14 tazas'},
+ {id:'sheet12x18',name:'Half sheet 12×18" / Media plancha 12×18"',servings:48,batter:'18 cups / 18 tazas'},
+ {id:'cupcake12',name:'Cupcakes ×12',servings:12,batter:'—'}];
+
+/* ===== TEMPLATES (amounts in g/ml/units; prices are editable starting estimates) ===== */
+var TEMPLATES={
+bizcocho:{servings:20,ingredients:[
+ ['Harina todo uso / All-purpose flour',4.50,1000],['Azúcar / Sugar',4.00,2000],['Mantequilla / Butter',6.00,454],['Huevos / Eggs',4.20,12],['Leche / Milk',3.80,1890],['Vainilla / Vanilla',5.00,118],['Polvo de hornear / Baking powder',3.00,250],['Relleno de piña / Pineapple filling',4.50,600]],
+ lines:[[0,500],[1,400],[2,340],[3,6],[4,240],[5,15],[6,12],[7,300]]},
+tresleches:{servings:24,ingredients:[
+ ['Harina todo uso / All-purpose flour',4.50,1000],['Azúcar / Sugar',4.00,2000],['Huevos / Eggs',4.20,12],['Leche evaporada / Evaporated milk',1.50,354],['Leche condensada / Sweetened condensed milk',2.20,396],['Crema para batir / Heavy cream',5.50,946],['Vainilla / Vanilla',5.00,118],['Canela / Cinnamon',3.50,100]],
+ lines:[[0,250],[1,300],[2,6],[3,354],[4,396],[5,480],[6,10],[7,3]]},
+cupcakes:{servings:12,ingredients:[
+ ['Harina todo uso / All-purpose flour',4.50,1000],['Azúcar / Sugar',4.00,2000],['Mantequilla / Butter',6.00,454],['Huevos / Eggs',4.20,12],['Leche / Milk',3.80,1890],['Vainilla / Vanilla',5.00,118],['Capacillos / Cupcake liners',3.00,100]],
+ lines:[[0,220],[1,200],[2,170],[3,3],[4,120],[5,8],[6,12]]}};
+
+/* ===== STATE ===== */
+var ingredients=[]; var lines=[]; var uid=1;
+function $(id){return document.getElementById(id);}
+function addIngredientData(name,price,qty){ingredients.push({id:uid++,name:name,price:price,qty:qty});}
+function addIngredient(){var n=$('ingName').value.trim(),p=parseFloat($('ingPrice').value),q=parseFloat($('ingQty').value);if(!n||isNaN(p)||isNaN(q)||q<=0)return;addIngredientData(n,p,q);$('ingName').value='';$('ingPrice').value='';$('ingQty').value='';renderAll();}
+function removeIngredient(id){ingredients=ingredients.filter(function(x){return x.id!==id;});lines=lines.filter(function(l){return l.ingId!==id;});renderAll();}
+function updateIngredientPrice(id,val){var ing=ingredients.find(function(x){return x.id===id;});if(ing){ing.price=parseFloat(val)||0;recalc();}}
+function addLine(){var id=parseInt($('lineIng').value),amt=parseFloat($('lineAmt').value);if(isNaN(id)||isNaN(amt)||amt<=0)return;lines.push({ingId:id,amt:amt});$('lineAmt').value='';renderAll();}
+function removeLine(i){lines.splice(i,1);renderAll();}
+function ingCostTotal(){var s=0;lines.forEach(function(l){var ing=ingredients.find(function(x){return x.id===l.ingId;});if(ing)s+=lineCost(ing.price,ing.qty,l.amt);});return s;}
+function loadTemplate(){/* DEMO: templates are a full-version feature */}
+function applyScaling(){/* DEMO: pan scaling is a full-version feature */}
+function currentServings(){var el=$('servings');return el?(parseFloat(el.value)||0):0;}
+function recalc(servOverride){
+ var r=computePrice({ingredientCost:ingCostTotal(),packaging:parseFloat($('packaging').value)||0,laborHours:parseFloat($('laborHours').value)||0,laborRate:parseFloat($('laborRate').value)||0,overheadPct:parseFloat($('overheadPct').value)||0,markupPct:parseFloat($('markupPct').value)||0,cardFeePct:parseFloat($('cardFeePct').value)||0,servings:servOverride||currentServings()});
+ $('kCost').textContent=money(r.trueCost);$('kPrice').textContent=money(r.price);$('kServing').textContent=money(r.perServing);$('kDeposit').textContent=money(r.deposit);$('kBalance').textContent=money(r.balance);
+ $('ingTotal').textContent=money(ingCostTotal());return r;}
+
+/* DEMO: saved recipes and quote generator are full-version features — intentionally absent. */
+
+
+/* ===== RENDER ===== */
+function renderAll(){
+ var tb=$('ingTable').querySelector('tbody');tb.innerHTML='';
+ ingredients.forEach(function(ing){var tr=document.createElement('tr');tr.innerHTML='<td>'+escapeHtml(ing.name)+'</td><td class="num"><input type="number" step="0.01" min="0" value="'+ing.price+'" style="width:90px" onchange="updateIngredientPrice('+ing.id+',this.value)"></td><td class="num">'+ing.qty+'</td><td class="num">'+money(perUnitCost(ing.price,ing.qty))+'</td><td><button class="danger" onclick="removeIngredient('+ing.id+')">'+t('del')+'</button></td>';tb.appendChild(tr);});
+ var sel=$('lineIng');sel.innerHTML='';ingredients.forEach(function(ing){var o=document.createElement('option');o.value=ing.id;o.textContent=ing.name;sel.appendChild(o);});
+ var lb=$('lineTable').querySelector('tbody');lb.innerHTML='';
+ lines.forEach(function(l,i){var ing=ingredients.find(function(x){return x.id===l.ingId;});if(!ing)return;var tr=document.createElement('tr');tr.innerHTML='<td>'+escapeHtml(ing.name)+'</td><td class="num">'+l.amt+'</td><td class="num">'+money(lineCost(ing.price,ing.qty,l.amt))+'</td><td><button class="danger" onclick="removeLine('+i+')">'+t('del')+'</button></td>';lb.appendChild(tr);});
+ persistIngredients();recalc();recalc();}
+function initPans(){var sel=$('targetPan');if(!sel)return;PANS.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name+' — '+p.servings;sel.appendChild(o);});sel.value='round8';
+ var tb=$('panTable').querySelector('tbody');PANS.forEach(function(p){var tr=document.createElement('tr');tr.innerHTML='<td>'+escapeHtml(p.name)+'</td><td class="num">'+p.servings+'</td><td class="num">'+escapeHtml(p.batter)+'</td>';tb.appendChild(tr);});}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function persistIngredients(){/* DEMO: nothing is saved */}
+function init(){var tp=TEMPLATES.bizcocho;tp.ingredients.forEach(function(a){addIngredientData(a[0],a[1],a[2]);});tp.lines.forEach(function(l){lines.push({ingId:ingredients[l[0]].id,amt:l[1]});});var s=$('servings');if(s)s.value=tp.servings;renderAll();}
+if(typeof document!=='undefined'){document.addEventListener('DOMContentLoaded',init);}
+</script>
+
+<div style="max-width:980px;margin:0 auto;padding:0 14px 22px">
+  <div style="background:#fff;border:2px solid #c2571b;border-radius:14px;padding:16px;text-align:center">
+    <p style="margin:0 0 6px;font-weight:800;font-size:1.05rem">Want saved recipes, pan scaling &amp; WhatsApp-ready quotes? / ¿Quieres recetas guardadas, escala de moldes y cotizaciones para WhatsApp?</p>
+    <p style="margin:0 0 12px;color:#7a6a5c">Full version — $19.99 one-time, no subscription. / Versión completa — $19.99 una sola vez, sin suscripción.</p>
+    <a href="https://singlestomillions.gumroad.com/l/ouwzq" style="display:inline-block;background:#c2571b;color:#fff;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none">Get the full version / Obtener la versión completa</a>
+    <p style="margin:10px 0 0;font-size:.8rem;color:#7a6a5c">This demo does math only — no sales or income guaranteed. / Esta demo solo hace matemática — no garantiza ventas ni ingresos.</p>
+  </div>
+</div>
+</body>
+</html>
